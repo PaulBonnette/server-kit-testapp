@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "385a41ad83bcb53f93022716a44962df",
+    "content-hash": "0a51229e7b56ac56d41a98d62d0d7314",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -9224,6 +9224,84 @@
             "time": "2026-11-10T17:06:52+00:00"
         },
         {
+            "name": "paulbonnette/server-kit",
+            "version": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/PaulBonnette/server-kit.git",
+                "reference": "cbb0ef65dcccd0482b1548ce84bbae29a4ba8c2f"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/PaulBonnette/server-kit/zipball/cbb0ef65dcccd0482b1548ce84bbae29a4ba8c2f",
+                "reference": "cbb0ef65dcccd0482b1548ce84bbae29a4ba8c2f",
+                "shasum": ""
+            },
+            "require": {
+                "composer-plugin-api": "^2.0",
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/http": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.3",
+                "symfony/process": "^7.0|^8.0"
+            },
+            "require-dev": {
+                "composer/composer": "^2.7",
+                "orchestra/testbench": "^10.0|^11.0",
+                "phpunit/phpunit": "^11.5|^12.0"
+            },
+            "default-branch": true,
+            "type": "composer-plugin",
+            "extra": {
+                "class": "PaulBonnette\\ServerKit\\Composer\\Plugin",
+                "laravel": {
+                    "providers": [
+                        "PaulBonnette\\ServerKit\\ServerKitServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "PaulBonnette\\ServerKit\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "PaulBonnette\\ServerKit\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "phpunit"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Paul Bonnette",
+                    "homepage": "https://github.com/PaulBonnette"
+                }
+            ],
+            "description": "Manage the remote servers that Laravel and Python projects run on: reach, check and (soon) deploy. WORK IN PROGRESS: do not use yet.",
+            "keywords": [
+                "deploy",
+                "health",
+                "laravel",
+                "python",
+                "raspberry-pi",
+                "server",
+                "ssh",
+                "ufw"
+            ],
+            "support": {
+                "source": "https://github.com/PaulBonnette/server-kit/tree/main",
+                "issues": "https://github.com/PaulBonnette/server-kit/issues"
+            },
+            "time": "2026-12-09T01:30:09+00:00"
+        },
+        {
             "name": "phar-io/manifest",
             "version": "2.0.4",
             "source": {
@@ -10826,7 +10904,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "paulbonnette/server-kit": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
