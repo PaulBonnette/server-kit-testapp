@@ -34,6 +34,12 @@ return [
             'driver' => 'local',
             'root' => storage_path('app/private'),
             'serve' => true,
+            // Group-writable, so the app user (scheduler, queue workers) can write what PHP saved.
+            // Nobody else: the web server reads public files through the group www-data.
+            'permissions' => [
+                'file' => ['public' => 0660, 'private' => 0660],
+                'dir' => ['public' => 0770, 'private' => 0770],
+            ],
             'throw' => false,
             'report' => false,
         ],
@@ -43,6 +49,12 @@ return [
             'root' => storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
+            // Group-writable, so the app user (scheduler, queue workers) can write what PHP saved.
+            // Nobody else: the web server reads public files through the group www-data.
+            'permissions' => [
+                'file' => ['public' => 0660, 'private' => 0660],
+                'dir' => ['public' => 0770, 'private' => 0770],
+            ],
             'throw' => false,
             'report' => false,
         ],
