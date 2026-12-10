@@ -6,7 +6,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
@@ -38,12 +37,18 @@ class SelfcheckController extends Controller
 
                 return $ok;
             },
+            // Opened for appending, as Laravel does: made if it isn't there, and nothing written
+            // (LOG_LEVEL may be warning or higher, so a test line wouldn't prove anything).
             'log' => function () {
                 $file = storage_path('logs/laravel.log');
-                Log::info('selfcheck');
+                $handle = fopen($file, 'a');
+                if ($handle === false) {
+                    return false;
+                }
+                fclose($handle);
                 clearstatcache();
 
-                return is_file($file) && is_writable($file);
+                return is_writable($file);
             },
             'public disk' => fn () => $this->disk('public', $token),
             'local disk' => fn () => $this->disk('local', $token),
