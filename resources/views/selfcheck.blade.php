@@ -1,0 +1,1 @@
+<p>selfcheck {{ $token }}</p>

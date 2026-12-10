@@ -1,0 +1,14 @@
+# server-kit-testapp
+
+The Laravel app that [server-kit](https://github.com/PaulBonnette/server-kit)'s exercises deploy to a fresh server, to prove setup and deploy work end to end. It isn't meant for anything else.
+
+- **Laravel 13, Filament 5, SQLite.**
+- **Login:** the Filament panel at `/admin`. There are no users until the exercises make one:
+  `printf '%s' "$password" | php artisan testapp:user test@example.com`
+- **Uploads:** Documents, each with a public file (public disk, served at `/storage/documents/...`) and a private file (local disk, only through `/documents/{id}/private` when logged in). Deleting a document deletes its files.
+- **`/selfcheck`:** writes to the database, session, cache, log, both disks, Livewire's upload folder and compiled views, as PHP on the server. 200 with `"ok": true` when all of it works; 500 and the failing checks otherwise. File ownership mistakes show up here.
+- **Largest upload:** `TESTAPP_MAX_UPLOAD_KB` (default 65536, 64 MB). The server must allow it too.
+
+## License
+
+[MIT](https://opensource.org/licenses/MIT)
