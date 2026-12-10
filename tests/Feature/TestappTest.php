@@ -77,4 +77,33 @@ class TestappTest extends TestCase
             ->call('create')
             ->assertHasFormErrors(['public_file']);
     }
+
+    public function test_the_exercise_endpoints_log_in_upload_and_delete(): void
+    {
+        Storage::fake('public');
+        Storage::fake('local');
+        User::create(['name' => 'x', 'email' => 'test@example.com', 'password' => 'a-long-password']);
+
+        $this->postJson('/exercise/documents', ['title' => 'x'])->assertUnauthorized();
+        $this->postJson('/exercise/login', ['email' => 'test@example.com', 'password' => 'wrong'])->assertStatus(422);
+        $this->postJson('/exercise/login', ['email' => 'test@example.com', 'password' => 'a-long-password'])->assertOk();
+
+        $made = $this->post('/exercise/documents', [
+            'title' => 'Test',
+            'public_file' => UploadedFile::fake()->create('a.bin', 100),
+            'private_file' => UploadedFile::fake()->create('b.bin', 100),
+        ], ['Accept' => 'application/json'])->assertCreated()->json();
+
+        Storage::disk('public')->assertExists($made['public_file']);
+        Storage::disk('local')->assertExists($made['private_file']);
+        $this->get($made['private_url'])->assertOk();
+
+        config(['testapp.max_upload_kb' => 50]);
+        $this->post('/exercise/documents', ['title' => 'Big', 'public_file' => UploadedFile::fake()->create('c.bin', 100)], ['Accept' => 'application/json'])
+            ->assertStatus(422)->assertJsonValidationErrors('public_file');
+
+        $this->deleteJson("/exercise/documents/{$made['id']}")->assertOk();
+        Storage::disk('public')->assertMissing($made['public_file']);
+        Storage::disk('local')->assertMissing($made['private_file']);
+    }
 }
