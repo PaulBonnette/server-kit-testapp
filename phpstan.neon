@@ -1,0 +1,9 @@
+# PHPStan must pass before this project is pushed or deployed. Commit this file.
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app
+        - routes
+    level: 5

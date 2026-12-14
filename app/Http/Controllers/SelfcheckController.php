@@ -23,7 +23,11 @@ class SelfcheckController extends Controller
         $token = Str::random(16);
 
         $checks = [
-            'database' => fn () => DB::table('cache')->count() >= 0 && DB::select('select 1 as ok')[0]->ok == 1,
+            'database' => function () {
+                DB::table('cache')->count();   // throws when the app's tables can't be read
+
+                return DB::select('select 1 as ok')[0]->ok == 1;
+            },
             'session' => function () use ($request, $token) {
                 $request->session()->put('selfcheck', $token);
                 $request->session()->save();
