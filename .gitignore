@@ -28,3 +28,14 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# .env and the copies editors make of it: they hold its secrets
+.env.bak
+.env.old
+.env.sw[a-z]
+..env.un~
+.env.save
+.env.save.[0-9]*
+.env~
+\#.env#
+..env.kate-swp
