@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\MarkRun;
 use App\Models\Document;
+use App\Models\Run;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,6 +19,8 @@ use Illuminate\Validation\ValidationException;
  *   POST   /exercise/login              email, password
  *   POST   /exercise/documents          title, public_file and/or private_file (multipart)
  *   DELETE /exercise/documents/{id}     the document and its files
+ *   POST   /exercise/jobs               queue, token: puts a job in that queue
+ *   GET    /exercise/runs               what ran by itself: name => token, user, seconds ago
  */
 class ExerciseController extends Controller
 {
@@ -58,6 +62,23 @@ class ExerciseController extends Controller
             'public_url' => $document->public_file ? Storage::disk('public')->url($document->public_file) : null,
             'private_url' => $document->private_file ? route('documents.private', $document) : null,
         ], 201);
+    }
+
+    public function job(Request $request): JsonResponse
+    {
+        $asked = $request->validate(['queue' => 'required|string|max:50|alpha_dash', 'token' => 'required|string|max:100']);
+        MarkRun::dispatch($asked['queue'], $asked['token'])->onQueue($asked['queue']);
+
+        return response()->json(['ok' => true], 202);
+    }
+
+    public function runs(): JsonResponse
+    {
+        return response()->json(Run::all()->mapWithKeys(fn (Run $run) => [$run->name => [
+            'token' => $run->token,
+            'user' => $run->ran_as,
+            'ago' => (int) $run->updated_at?->diffInSeconds(now(), true),
+        ]]));
     }
 
     public function destroy(Document $document): JsonResponse

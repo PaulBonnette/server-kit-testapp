@@ -78,6 +78,26 @@ class TestappTest extends TestCase
             ->assertHasFormErrors(['public_file']);
     }
 
+    public function test_the_scheduler_and_a_job_say_that_they_ran(): void
+    {
+        $this->getJson('/exercise/runs')->assertUnauthorized();
+        $this->actingAs(User::factory()->create());
+        $this->getJson('/exercise/runs')->assertOk()->assertExactJson([]);
+
+        $this->artisan('schedule:run')->assertSuccessful();
+        $this->getJson('/exercise/runs')->assertOk()->assertJsonStructure(['scheduler' => ['token', 'user', 'ago']]);
+
+        config(['queue.default' => 'database']);
+        $this->postJson('/exercise/jobs', ['queue' => 'emails', 'token' => 'abc'])->assertAccepted();
+        $this->getJson('/exercise/runs')->assertJsonMissingPath('queue:emails');
+        $this->artisan('queue:work', ['--queue' => 'default', '--stop-when-empty' => true]);
+        $this->getJson('/exercise/runs')->assertJsonMissingPath('queue:emails');
+        $this->artisan('queue:work', ['--queue' => 'default,emails', '--stop-when-empty' => true]);
+        $this->getJson('/exercise/runs')->assertJsonPath('queue:emails.token', 'abc');
+
+        $this->postJson('/exercise/jobs', ['queue' => 'not a name', 'token' => 'x'])->assertUnprocessable();
+    }
+
     public function test_the_exercise_endpoints_log_in_upload_and_delete(): void
     {
         Storage::fake('public');

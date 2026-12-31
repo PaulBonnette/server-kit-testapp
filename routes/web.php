@@ -24,5 +24,7 @@ Route::prefix('exercise')->middleware('throttle:60,1')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::post('documents', [ExerciseController::class, 'store']);
         Route::delete('documents/{document}', [ExerciseController::class, 'destroy']);
+        Route::get('runs', [ExerciseController::class, 'runs']);
+        Route::post('jobs', [ExerciseController::class, 'job']);
     });
 });
